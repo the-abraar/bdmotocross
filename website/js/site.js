@@ -159,11 +159,54 @@
   }));
 
   /* ---------- gallery filter + lightbox ---------- */
+  const EVENTS = {
+    'feni-2026': 'Feni Track Trial · 2026',
+    'suzuki-2026': 'Suzuki Off-Road Championship 2026',
+    'fbr-2025': 'FBR Mega CampFest 2025',
+    'moto-madness-2025': 'Moto Madness 2025',
+    'furious-2025': 'Furious Track Trial 2025'
+  };
   const chips = $$('.chips button'), shots = $$('.shot');
+  const countEl = $('#gallery-count'), unitEl = $('#gallery-unit'), evPill = $('#event-pill'), evLabel = $('#event-label'), evClear = $('#event-clear');
+  const reqEv = new URLSearchParams(location.search).get('event') || '';
+  let activeEvent = EVENTS[reqEv] && shots.some(s => s.dataset.event === reqEv) ? reqEv : '';
+  let activeCat = 'all';
+
+  const applyGalleryFilter = () => {
+    let shown = 0;
+    shots.forEach(s => {
+      const catOk = activeCat === 'all' || s.dataset.cat === activeCat;
+      const evOk = !activeEvent || s.dataset.event === activeEvent;
+      s.hidden = !(catOk && evOk);
+      if (!s.hidden) {
+        shown++;
+        if (shown <= 4) $('img', s)?.setAttribute('loading', 'eager');
+      }
+    });
+    if (countEl) countEl.textContent = shown;
+    if (unitEl) unitEl.textContent = shown === 1 ? 'Frame' : 'Frames';
+    chips.forEach(c => {
+      const f = c.dataset.filter;
+      c.setAttribute('aria-pressed', f === activeCat);
+      if (f !== 'all') c.hidden = !shots.some(s => s.dataset.cat === f && (!activeEvent || s.dataset.event === activeEvent));
+    });
+    if (evPill && evLabel) {
+      evPill.hidden = !activeEvent;
+      evLabel.textContent = EVENTS[activeEvent] || '';
+    }
+  };
+
   chips.forEach(c => c.addEventListener('click', () => {
-    chips.forEach(x => x.setAttribute('aria-pressed', x === c));
-    shots.forEach(s => { s.hidden = c.dataset.filter !== 'all' && s.dataset.cat !== c.dataset.filter; });
+    activeCat = c.dataset.filter;
+    applyGalleryFilter();
   }));
+  evClear?.addEventListener('click', () => {
+    activeEvent = '';
+    activeCat = 'all';
+    history.replaceState(null, '', location.pathname);
+    applyGalleryFilter();
+  });
+  if (shots.length) applyGalleryFilter();
 
   const lb = $('#lightbox'), stage = lb && $('.lb-stage', lb), cap = lb && $('figcaption', lb);
   let lbList = [], lbIdx = 0;
