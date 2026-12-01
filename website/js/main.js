@@ -192,8 +192,8 @@ function initNavigation() {
    2. Next Race Countdown Timer & Alert Bar Action
    ========================================================================== */
 function initRaceCountdown() {
-  // Target: Next official event (15 November 2026, 09:00 AM BD Time)
-  const targetDate = new Date('2026-11-15T09:00:00+06:00').getTime();
+  // Target: Next official event (26 November 2026, 09:00 AM BD Time)
+  const targetDate = new Date('2026-11-26T09:00:00+06:00').getTime();
 
   const daysEl = document.getElementById('count-days');
   const hoursEl = document.getElementById('count-hours');
@@ -929,7 +929,7 @@ function initFeniTrialModal() {
       bloodGroup,
       emergency,
       scrutCode,
-      event: 'Feni Track Trial (15 Nov 2026)',
+      event: 'Feni Track Trial (26 Nov 2026)',
       safetyAck: true
     };
 
@@ -937,7 +937,7 @@ function initFeniTrialModal() {
     trackEvent('feni_registration_submit', leadData);
 
     const text = encodeURIComponent(
-      `*BMCA Official Race Entry — Feni Track Trial (15 Nov 2026)*\n` +
+      `*BMCA Official Race Entry — Feni Track Trial (26 Nov 2026)*\n` +
       `-----------------------------------------------------\n` +
       `*Scrutineering Code:* ${scrutCode}\n` +
       `*Competitor / Attendee:* ${name}\n` +

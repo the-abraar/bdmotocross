@@ -5,7 +5,7 @@
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const WA = '8801975376114';
-  const RACE_START = new Date('2026-12-03T09:00:00+06:00').getTime(); // Chittagong Hill Track Champion
+  const RACE_START = new Date('2026-12-04T09:00:00+06:00').getTime(); // Chattogram Hill Track Champion S2 (start time unconfirmed)
   const track = (e, p) => window.track?.(e, p); // analytics.js; no-op when it is blocked or unset
 
   /* ---------- hero entrance: next frame so the headline transition runs ---------- */
@@ -160,6 +160,7 @@
 
   /* ---------- gallery filter + lightbox ---------- */
   const EVENTS = {
+    'hill-track-s2-2026': 'Chattogram Hill Track Champion · Season 2',
     'feni-2026': 'Feni Track Trial · 2026',
     'suzuki-2026': 'Suzuki Off-Road Championship 2026',
     'fbr-2025': 'FBR Mega CampFest 2025',
