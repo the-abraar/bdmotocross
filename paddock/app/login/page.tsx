@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/utils/supabase/client";
 import { resolveUserEmail } from "@/utils/validation";
+import { loginErrorText } from "@/utils/authErrors";
 
 export default function LoginPage() {
   const [identifier, setIdentifier] = useState("");
@@ -26,7 +27,7 @@ export default function LoginPage() {
     });
 
     if (error) {
-      setErrorMsg(error.message);
+      setErrorMsg(loginErrorText(error));
       setLoading(false);
       return;
     }
@@ -46,14 +47,16 @@ export default function LoginPage() {
       <div className="w-full max-w-md bg-neutral-900 border border-neutral-800 rounded-2xl p-8 shadow-2xl">
         <div className="text-center mb-8">
           <h1 className="text-3xl font-black italic tracking-wider text-rose-600">BMCA PADDOCK</h1>
-          <p className="text-neutral-400 text-sm mt-1">Authorized Club Member Access</p>
+          <p className="text-neutral-400 text-sm mt-1">Members only. Sign in with your club username.</p>
         </div>
 
-        {errorMsg && (
-          <div className="mb-6 p-3 bg-rose-950/80 border border-rose-800 text-rose-300 text-sm rounded-lg">
-            {errorMsg}
-          </div>
-        )}
+        <div role="alert">
+          {errorMsg && (
+            <div className="mb-6 p-3 bg-rose-950/80 border border-rose-800 text-rose-300 text-sm rounded-lg">
+              {errorMsg}
+            </div>
+          )}
+        </div>
 
         <form onSubmit={handleLogin} className="space-y-4">
           <div>

@@ -75,7 +75,7 @@ export default async function ProfilePage({
                     className="w-full h-full object-cover"
                   />
                 ) : (
-                  <span className="text-3xl font-bold text-neutral-500">
+                  <span className="text-3xl font-bold text-neutral-400">
                     {profile.full_name.charAt(0)}
                   </span>
                 )}
@@ -102,18 +102,20 @@ export default async function ProfilePage({
 
           {/* Bio & Bike Specs */}
           <div className="mt-6 pt-6 border-t border-neutral-800 grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="md:col-span-2">
-              <h2 className="text-xs font-bold uppercase tracking-wider text-neutral-400 mb-1">
-                Bio
-              </h2>
-              <p className="text-neutral-300 text-sm">{profile.bio || "Active BMCA Racer."}</p>
-            </div>
+            {profile.bio && (
+              <div className="md:col-span-2">
+                <h2 className="text-xs font-bold uppercase tracking-wider text-neutral-400 mb-1">
+                  Bio
+                </h2>
+                <p className="text-neutral-300 text-sm">{profile.bio}</p>
+              </div>
+            )}
             <div className="bg-neutral-950 p-4 rounded-xl border border-neutral-800">
               <h2 className="text-xs font-bold uppercase tracking-wider text-neutral-400 mb-2">
                 Track Machine
               </h2>
               <p className="text-sm font-semibold text-rose-500">
-                {profile.bike_model || "Setup Pending"}
+                {profile.bike_model || "Bike not added yet"}
               </p>
               {profile.racing_number && (
                 <p className="text-xs text-neutral-400 mt-1">Race No: #{profile.racing_number}</p>
@@ -147,13 +149,13 @@ export default async function ProfilePage({
                   <YouTubeEmbed videoId={post.media_url} />
                 )}
 
-                <div className="text-xs text-neutral-500">
+                <div className="text-xs text-neutral-400">
                   {new Date(post.created_at).toLocaleDateString()}
                 </div>
               </div>
             ))
           ) : (
-            <p className="text-neutral-500 text-sm">No track updates posted yet.</p>
+            <p className="text-neutral-400 text-sm">No track updates posted yet.</p>
           )}
         </div>
       </div>

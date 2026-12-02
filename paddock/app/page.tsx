@@ -13,7 +13,7 @@ export default function Home() {
         </h1>
 
         <p className="text-neutral-400 text-base sm:text-lg max-w-xl mx-auto">
-          The official zero-latency community platform for verified racers, cadets, and track coaches. Showcase your race setup, read track updates, and connect with mentors.
+          The members&apos; paddock of Bangladesh Motocross Club &amp; Academy. Racer profiles, race logs and track updates from our riders and coaches.
         </p>
 
         <div className="flex flex-wrap items-center justify-center gap-4 pt-4">
