@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 import { provisionRiderAccount } from "@/app/actions/provisionRider";
+import { StatusMessage } from "@/components/StatusMessage";
 
-export default function AdminRosterPage() {
+export default function RosterForm() {
   const [statusMsg, setStatusMsg] = useState("");
   const [isError, setIsError] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -34,24 +35,15 @@ export default function AdminRosterPage() {
           Executive authority: Instant mobile account issuance.
         </p>
 
-        {statusMsg && (
-          <div
-            className={`mb-6 p-4 rounded-lg text-sm font-semibold ${
-              isError
-                ? "bg-rose-950/80 border border-rose-800 text-rose-300"
-                : "bg-emerald-950/80 border border-emerald-800 text-emerald-300"
-            }`}
-          >
-            {statusMsg}
-          </div>
-        )}
+        <StatusMessage message={statusMsg} isError={isError} className="mb-6" />
 
         <form action={handleProvision} className="space-y-4">
           <div>
-            <label className="block text-xs uppercase font-semibold text-neutral-400 mb-1">
-              Username (Lowercase, No Spaces)
+            <label htmlFor="roster-username" className="block text-xs uppercase font-semibold text-neutral-400 mb-1">
+              Username: lowercase letters, numbers and _
             </label>
             <input
+              id="roster-username"
               name="username"
               type="text"
               required
@@ -61,10 +53,11 @@ export default function AdminRosterPage() {
           </div>
 
           <div>
-            <label className="block text-xs uppercase font-semibold text-neutral-400 mb-1">
+            <label htmlFor="roster-full-name" className="block text-xs uppercase font-semibold text-neutral-400 mb-1">
               Full Name
             </label>
             <input
+              id="roster-full-name"
               name="fullName"
               type="text"
               required
@@ -74,10 +67,11 @@ export default function AdminRosterPage() {
           </div>
 
           <div>
-            <label className="block text-xs uppercase font-semibold text-neutral-400 mb-1">
+            <label htmlFor="roster-role" className="block text-xs uppercase font-semibold text-neutral-400 mb-1">
               Club Role
             </label>
             <select
+              id="roster-role"
               name="role"
               defaultValue="rider"
               className="w-full px-4 py-2.5 bg-neutral-950 border border-neutral-800 rounded-lg text-white"
@@ -91,10 +85,11 @@ export default function AdminRosterPage() {
           </div>
 
           <div>
-            <label className="block text-xs uppercase font-semibold text-neutral-400 mb-1">
+            <label htmlFor="roster-temp-password" className="block text-xs uppercase font-semibold text-neutral-400 mb-1">
               Temporary Password
             </label>
             <input
+              id="roster-temp-password"
               name="tempPassword"
               type="text"
               required

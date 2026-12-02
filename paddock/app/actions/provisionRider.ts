@@ -3,6 +3,7 @@
 import { createClient } from "@/utils/supabase/server";
 import { supabaseAdmin } from "@/utils/supabase/admin";
 import { validateUsername } from "@/utils/validation";
+import { isExec } from "@/utils/roles";
 import { revalidatePath } from "next/cache";
 
 const ROLES = ["exec", "mentor", "pro_racer", "cadet", "rider"];
@@ -19,8 +20,8 @@ export async function provisionRiderAccount(formData: FormData) {
     .eq("id", user.id)
     .single();
 
-  if (caller?.role !== "exec" && caller?.secondary_role !== "exec") {
-    throw new Error("Forbidden: Executive authority required.");
+  if (!isExec(caller)) {
+    throw new Error("Only club executives can add riders.");
   }
 
   // 2. Validate and sanitize inputs
