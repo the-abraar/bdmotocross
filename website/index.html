@@ -20,6 +20,30 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=JetBrains+Mono:wght@500;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/site.css">
+  <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "SportsClub",
+    "name": "Bangladesh Motocross Club & Academy",
+    "alternateName": "BMCA",
+    "url": "https://bdmotocross.com/",
+    "logo": "https://bdmotocross.com/images/logo.png",
+    "image": "https://bdmotocross.com/images/team-trail-srimongol-sylhet.jpg",
+    "description": "Motocross racing club and rider development academy in Bangladesh, based in Chittagong.",
+    "sport": "Motocross",
+    "address": {
+      "@type": "PostalAddress",
+      "addressLocality": "Chittagong",
+      "addressCountry": "BD"
+    },
+    "telephone": "+8801975376114",
+    "email": "bangladeshmotocrossclubacademy@gmail.com",
+    "sameAs": [
+      "https://www.facebook.com/share/1J7fKtW8wE/",
+      "https://youtube.com/@bangladeshmotocrossclubacademy"
+    ]
+  }
+  </script>
   <script>document.documentElement.classList.add('js')</script>
   <script src="js/analytics.js" defer></script>
 </head>
@@ -100,6 +124,11 @@
         <button class="phone-sound" type="button" aria-label="Play reel with sound" aria-pressed="false">
           <svg class="i-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6m0-6l-5 6"/></svg>
           <svg class="i-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 8.5a5 5 0 0 1 0 7M19.5 6a8.5 8.5 0 0 1 0 12"/></svg>
+        </button>
+        <!-- WCAG 2.2.2: the reel autoplays and loops, so it needs a pause control -->
+        <button class="phone-sound phone-pause" type="button" aria-label="Pause reel" aria-pressed="false">
+          <svg class="i-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg>
+          <svg class="i-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10-6.5z"/></svg>
         </button>
       </div>
       <a href="#fixtures" class="next-card" data-reveal>
@@ -208,7 +237,7 @@
   <div class="rider-track" tabindex="0" aria-label="Rider cards, scroll horizontally">
     <article class="rider" data-reveal>
       <span class="rider-num" aria-hidden="true">99</span>
-      <img src="images/race-start.jpg" alt="MR99 with his bike at the Moto Madness start arch" loading="lazy">
+      <img src="images/race-start.jpg" alt="MR99 with his bike at the Moto Madness start arch" loading="lazy" width="1536" height="1533">
       <div class="rider-body">
         <span class="mono role">Director · Champion</span>
         <h3>Mahabubur Rahman Hafiz</h3>
@@ -218,7 +247,7 @@
     </article>
     <article class="rider" data-reveal>
       <span class="rider-num" aria-hidden="true">07</span>
-      <img src="images/baundal-bulbul.jpg" alt="Salauddin Ahmed Bulbul, Baundal Bulbul #07" loading="lazy">
+      <img src="images/baundal-bulbul.jpg" alt="Salauddin Ahmed Bulbul, Baundal Bulbul #07" loading="lazy" width="600" height="600">
       <div class="rider-body">
         <span class="mono role">Official mentor</span>
         <h3>Salauddin Ahmed Bulbul</h3>
@@ -228,7 +257,7 @@
     </article>
     <article class="rider" data-reveal>
       <span class="rider-num" aria-hidden="true">05</span>
-      <img src="images/sharif-on-track.jpg" alt="Sharif ON Track #05" loading="lazy">
+      <img src="images/sharif-on-track.jpg" alt="Sharif ON Track #05" loading="lazy" width="948" height="1280">
       <div class="rider-body">
         <span class="mono role">Pro track racer</span>
         <h3>Sharif ON Track</h3>
@@ -238,7 +267,7 @@
     </article>
     <article class="rider" data-reveal>
       <span class="rider-num" aria-hidden="true">77</span>
-      <img src="images/sultan-sheikh.jpg" alt="Sultan Sheikh #77" loading="lazy">
+      <img src="images/sultan-sheikh.jpg" alt="Sultan Sheikh #77" loading="lazy" width="1098" height="1433">
       <div class="rider-body">
         <span class="mono role">Pro open racer</span>
         <h3>Sultan Sheikh</h3>
@@ -437,7 +466,7 @@
         <p>Together for a stronger motorsport community in Bangladesh.</p>
       </div>
       <a class="partner" href="https://www.facebook.com/share/14vhacSQqj9/" target="_blank" rel="noopener" data-reveal data-track="partner_open" data-from="dcs">
-        <img src="images/dcs-sponsor.jpg" alt="DCS logo" loading="lazy">
+        <img src="images/dcs-sponsor.jpg" alt="DCS logo" loading="lazy" width="1000" height="1000">
         <span class="mono">Official sponsor</span><b>DCS</b>
         <p>Backing BMCA's riders, championship events and training programmes.</p>
       </a>
@@ -447,7 +476,7 @@
         <p>Supporting BMCA riders on and off the track.</p>
       </div>
       <a class="partner" href="https://www.facebook.com/share/1DzcBwjjfJ/" target="_blank" rel="noopener" data-reveal data-track="partner_open" data-from="moto_freak_lab">
-        <img src="images/moto-freak-lab.jpg" alt="Moto Freak Lab logo" loading="lazy">
+        <img src="images/moto-freak-lab.jpg" alt="Moto Freak Lab logo" loading="lazy" width="1254" height="1254">
         <span class="mono">Official service partner</span><b>Moto Freak Lab</b>
         <p>Race tuning, suspension valving, dirt bike diagnostics and trackside support pits.</p>
       </a>
@@ -549,6 +578,9 @@
       </nav>
       <a href="#top" class="to-top mono">Back to top ↑</a>
     </div>
+    <nav class="foot-riders" aria-label="Rider profiles">
+      <a href="racers/mahabubur-rahman-hafiz.html">MR99 · Mahabubur Rahman Hafiz</a><a href="mentors/salauddin-ahmed-bulbul.html">#07 · Salauddin Ahmed Bulbul</a><a href="racers/sharif-on-track.html">#05 · Sharif ON Track</a><a href="racers/sultan-sheikh.html">#77 · Sultan Sheikh</a>
+    </nav>
     <p class="foot-word" aria-hidden="true">Bangladesh Motocross</p>
     <div class="foot-bottom mono">
       <span>© 2026 Bangladesh Motocross Club &amp; Academy</span>
@@ -575,6 +607,7 @@
     <h3 class="mono">Podium record</h3>
     <ul class="results" id="d-results"></ul>
     <div id="d-extra"></div>
+    <a class="btn btn-ghost" id="d-page">Full profile →</a>
     <a class="btn btn-red" target="_blank" rel="noopener" id="d-wa">Message the club on WhatsApp ↗</a>
   </div>
 </dialog>
