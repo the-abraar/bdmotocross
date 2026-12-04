@@ -83,17 +83,14 @@ export function gapText(r) {
   return r.gapMs ? `+${fmt(r.gapMs)}` : '';
 }
 
-const csvCell = (v) => {
-  const s = String(v ?? '');
-  // leading = + - @ would run as a formula in Excel/Sheets
-  const safe = /^[=+\-@]/.test(s) ? `'${s}` : s;
-  return /[",\n]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
-};
+const csvCell = (v) => { const s = String(v ?? ''); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+// typed-in text starting with = + - @ would run as a formula in Excel/Sheets
+const noFormula = (v) => (/^[=+\-@]/.test(v ?? '') ? `'${v}` : v);
 
 export function toCSV(result, names = {}, cls = {}) {
   const head = ['Pos', 'No', 'Rider', 'Class', 'Laps', 'Total', 'Gap', 'Best lap', 'Last lap', 'Penalty', 'Status', 'Lap times'];
   const lines = result.rows.map((r) => [
-    r.status === 'ok' ? r.pos : '', r.no, names[r.no], cls[r.no], r.laps, fmt(r.time), gapText(r),
+    r.status === 'ok' ? r.pos : '', r.no, noFormula(names[r.no]), noFormula(cls[r.no]), r.laps, fmt(r.time), gapText(r),
     fmt(r.bestLap), fmt(r.lastLap),
     [r.penSec ? `${r.penSec}s` : '', r.penLaps ? `${r.penLaps} lap` : ''].filter(Boolean).join(' '),
     r.status.toUpperCase(), r.lapTimes.map(fmt).join(' '),
