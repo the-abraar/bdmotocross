@@ -81,3 +81,18 @@ test('unknown number tapped is added; fmt, CSV and rider parsing', () => {
     { no: '7', name: 'Sharif', cls: 'Pro' }, { no: '05', name: 'Bulbul', cls: '' },
   ]);
 });
+
+test('cleanSession rejects junk and strips unknown fields; mergeSession unions motos', async () => {
+  const { cleanSession, mergeSession } = await import('../website/timing/timing.js');
+  assert.throws(() => cleanSession({ foo: 1 }), /Not a BMCA/);
+  const s = cleanSession({ id: 'a', riders: [{ no: '7', name: 'X', evil: '<img>' }, { no: '' }],
+    motos: [{ id: 'm1', laps: '3', events: [{ t: 'cross', no: 7, at: '5', x: 1 }, { t: 'rm -rf' }] }] });
+  assert.deepEqual(s.riders, [{ no: '7', name: 'X', cls: '' }]);
+  assert.deepEqual(s.motos[0].events, [{ t: 'cross', no: '7', at: 5 }]);
+  assert.equal(s.motos[0].laps, 3);
+  const other = cleanSession({ id: 'a', riders: [{ no: '7', name: 'Y' }, { no: '5' }],
+    motos: [{ id: 'm1', events: [] }, { id: 'm2', events: [{ t: 'start', at: 1 }] }] });
+  const m = mergeSession(s, other);
+  assert.deepEqual(m.riders.map((r) => r.name || r.no), ['X', '5']);
+  assert.deepEqual(m.motos.map((x) => [x.id, x.events.length]), [['m1', 1], ['m2', 1]]);
+});

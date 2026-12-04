@@ -108,3 +108,39 @@ export function parseRiders(text) {
     .filter(([no]) => /^[A-Za-z0-9]{1,5}$/.test(no || '') && !seen.has(no) && seen.add(no))
     .map(([no, name = '', cls = '']) => ({ no, name, cls }));
 }
+
+// Imported files are untrusted: keep only known fields, coerced to the right types.
+const EVENT_TYPES = new Set(['start', 'cross', 'flag', 'pen', 'lapPen', 'dnf', 'dsq']);
+export function cleanSession(s) {
+  if (!s || typeof s !== 'object' || !Array.isArray(s.riders) || !Array.isArray(s.motos)) throw new Error('Not a BMCA timing session file');
+  const str = (v, n = 80) => String(v ?? '').slice(0, n);
+  const num = (v) => (Number.isFinite(Number(v)) ? Number(v) : 0);
+  const arr = (v) => (Array.isArray(v) ? v : []);
+  return {
+    id: str(s.id) || crypto.randomUUID(), name: str(s.name) || 'Race day', updated: num(s.updated),
+    riders: s.riders.map((r) => ({ no: str(r?.no, 5), name: str(r?.name), cls: str(r?.cls, 40) })).filter((r) => r.no),
+    motos: s.motos.map((m) => ({
+      id: str(m?.id) || crypto.randomUUID(), name: str(m?.name) || 'Moto', laps: num(m?.laps),
+      riders: arr(m?.riders).map((n) => str(n, 5)).filter(Boolean),
+      events: arr(m?.events).filter((e) => e && EVENT_TYPES.has(e.t)).map((e) => {
+        const o = { t: e.t };
+        if (e.no != null) o.no = str(e.no, 5);
+        for (const k of ['at', 'sec', 'laps']) if (k in e) o[k] = num(e[k]);
+        return o;
+      }),
+    })),
+  };
+}
+
+// Multi-device without a server: each device times its own motos, then files are merged.
+// Riders join by number (local wins); motos join by id, and the copy with more events wins.
+export function mergeSession(local, incoming) {
+  const riders = [...local.riders];
+  for (const r of incoming.riders) if (!riders.some((x) => x.no === r.no)) riders.push(r);
+  const motos = local.motos.map((m) => {
+    const o = incoming.motos.find((x) => x.id === m.id);
+    return o && o.events.length > m.events.length ? o : m;
+  });
+  for (const m of incoming.motos) if (!motos.some((x) => x.id === m.id)) motos.push(m);
+  return { ...local, riders, motos, updated: Date.now() };
+}
