@@ -36,4 +36,5 @@ BMCA runs motocross and enduro racing on marshaled tracks and a four-stage train
 ## Optional
 
 - [Paddock](https://paddock.bdmotocross.com): BMCA's separate Paddock site, linked from the main menu.
+- [Lap timer](https://bdmotocross.com/timing/): BMCA's race-day lap timing tool for marshals. It works offline on a phone; results stay on the device.
 - [Brand identity](https://bdmotocross.com/brand.html): BMCA brand and design system: motto and positioning, colors, typography, racing number plates and voice guidelines.
