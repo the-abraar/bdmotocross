@@ -4512,3 +4512,12 @@ textarea:focus-visible {
   }
 }
 
+/* Looping pulses and hops stop for visitors who ask for less motion */
+@media (prefers-reduced-motion: reduce) {
+  .live-rec-dot, .hero-badge-dot, .calendar-spotlight-card, .spotlight-pill, .jump-icon, .event-row.anim-jump, .event-jump-badge { animation: none; }
+}
+
+/* Page-to-page cross-fade, shared with the main site (css/site.css) */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+}
