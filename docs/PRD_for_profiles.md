@@ -1648,7 +1648,7 @@ flowchart TD
                 name="tempPassword"
                 type="text"
                 required
-                defaultValue="BMCA2026!"
+                minLength={8}
                 className="w-full px-4 py-2.5 bg-neutral-950 border border-neutral-800 rounded-lg text-white"
               />
             </div>
