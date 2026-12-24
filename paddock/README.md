@@ -74,7 +74,15 @@ Active member accounts provisioned in Supabase Auth and `public.profiles`:
 | `sharif_on_track` | `sharif_on_track@members.bdmotocross.com` | `[PRO RACER]` | Kawasaki KX250 (`#05`) | [/u/sharif_on_track](https://paddock.bdmotocross.com/u/sharif_on_track) |
 | `demo_cadet` | `demo_cadet@members.bdmotocross.com` | `[CADET]` | Cadet Training (`#99C`) | [/u/demo_cadet](https://paddock.bdmotocross.com/u/demo_cadet) |
 
-*Seed scripts are committed at `supabase/seed_demo_accounts.sql` and `supabase/seed_abraar_profile.sql`.*
+Create any of these that are missing (existing accounts are left alone). It writes to the project in `.env.local`. The password is never stored in the repo; new accounts must set their own at first login:
+
+```bash
+read -rs SEED_PASSWORD && export SEED_PASSWORD   # 12+ characters
+node --env-file=.env.local scripts/seed-accounts.mjs
+unset SEED_PASSWORD
+```
+
+*SQL versions, for a direct database connection: `supabase/seed_demo_accounts.sql` and `supabase/seed_abraar_profile.sql` (usage in each header).*
 
 ---
 
