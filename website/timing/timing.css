@@ -35,8 +35,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .moto-pick select { max-width: 40vw; font-weight: 700; }
 .clock { font-size: clamp(30px, 6vw, 52px); color: var(--red-hi); min-width: 3.4ch; text-align: right; font-variant-numeric: tabular-nums; }
 
-/* phones: the moto picker gets its own row, or its name is cut to a letter or two */
-@media (max-width: 599px) {
+/* phones and small tablets: the moto picker gets its own row, or its name is cut to a letter or two */
+@media (max-width: 699px) {
   .bar { flex-wrap: wrap; }
   .title { flex: 1 1 0; }
   .moto-pick { order: 1; flex-basis: 100%; }
