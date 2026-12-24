@@ -4,6 +4,7 @@ import { useEffect, useState, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { createClient } from "@/utils/supabase/client";
 import { purgeEdgeProfileCache } from "@/app/actions/purgeProfileCache";
+import { StatusMessage } from "@/components/StatusMessage";
 
 function SettingsForm() {
   const searchParams = useSearchParams();
@@ -94,7 +95,7 @@ function SettingsForm() {
       return;
     }
 
-    setStatusMsg("Password successfully updated! Unlocking paddock feed...");
+    setStatusMsg("Password saved. Your account is active.");
     setSaving(false);
     setTimeout(() => {
       router.push("/feed");
@@ -148,12 +149,12 @@ function SettingsForm() {
     }
 
     setIsError(false);
-    setStatusMsg("Profile updated and edge cache refreshed!");
+    setStatusMsg("Profile saved. Your public page updates within a minute.");
     setSaving(false);
   }
 
   if (loading) {
-    return <div className="text-center py-16 text-neutral-500">Loading settings...</div>;
+    return <div className="text-center py-16 text-neutral-400">Loading settings...</div>;
   }
 
   return (
@@ -167,17 +168,7 @@ function SettingsForm() {
         </p>
       </div>
 
-      {statusMsg && (
-        <div
-          className={`p-4 rounded-xl text-sm font-semibold ${
-            isError
-              ? "bg-rose-950/80 border border-rose-800 text-rose-300"
-              : "bg-emerald-950/80 border border-emerald-800 text-emerald-300"
-          }`}
-        >
-          {statusMsg}
-        </div>
-      )}
+      <StatusMessage message={statusMsg} isError={isError} />
 
       {/* Mandatory Password Reset Gate */}
       {forceReset && (
@@ -189,7 +180,7 @@ function SettingsForm() {
             </h2>
           </div>
           <p className="text-neutral-300 text-sm">
-            For track security, change your temporary provisioning password to unlock publishing rights.
+            Set your own password to finish activating your account.
           </p>
 
           <form onSubmit={handlePasswordChange} className="space-y-4">
@@ -246,22 +237,24 @@ function SettingsForm() {
 
         <form onSubmit={handleProfileSave} className="space-y-4">
           <div>
-            <label className="block text-xs uppercase font-semibold text-neutral-400 mb-1">
-              Username (Immutable)
+            <label htmlFor="username" className="block text-xs uppercase font-semibold text-neutral-400 mb-1">
+              Username (can&apos;t be changed)
             </label>
             <input
+              id="username"
               type="text"
               disabled
               value={username}
-              className="w-full px-4 py-2.5 bg-neutral-950/60 border border-neutral-800 rounded-lg text-neutral-500 cursor-not-allowed"
+              className="w-full px-4 py-2.5 bg-neutral-950/60 border border-neutral-800 rounded-lg text-neutral-400 cursor-not-allowed"
             />
           </div>
 
           <div>
-            <label className="block text-xs uppercase font-semibold text-neutral-400 mb-1">
+            <label htmlFor="full-name" className="block text-xs uppercase font-semibold text-neutral-400 mb-1">
               Full Name
             </label>
             <input
+              id="full-name"
               type="text"
               required
               value={fullName}
@@ -272,10 +265,11 @@ function SettingsForm() {
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs uppercase font-semibold text-neutral-400 mb-1">
+              <label htmlFor="racing-number" className="block text-xs uppercase font-semibold text-neutral-400 mb-1">
                 Racing Number
               </label>
               <input
+                id="racing-number"
                 type="text"
                 placeholder="e.g. 99"
                 value={racingNumber}
@@ -284,12 +278,13 @@ function SettingsForm() {
               />
             </div>
             <div>
-              <label className="block text-xs uppercase font-semibold text-neutral-400 mb-1">
-                WhatsApp Hotline
+              <label htmlFor="whatsapp" className="block text-xs uppercase font-semibold text-neutral-400 mb-1">
+                WhatsApp number
               </label>
               <input
+                id="whatsapp"
                 type="text"
-                placeholder="+8801975376114"
+                placeholder="+8801XXXXXXXXX"
                 value={whatsappNumber}
                 onChange={(e) => setWhatsappNumber(e.target.value)}
                 className="w-full px-4 py-2.5 bg-neutral-950 border border-neutral-800 rounded-lg text-white"
@@ -306,10 +301,11 @@ function SettingsForm() {
           </div>
 
           <div>
-            <label className="block text-xs uppercase font-semibold text-neutral-400 mb-1">
+            <label htmlFor="bike-model" className="block text-xs uppercase font-semibold text-neutral-400 mb-1">
               Track Machine / Bike Model
             </label>
             <input
+              id="bike-model"
               type="text"
               placeholder="e.g. 2024 KTM 250 SX-F"
               value={bikeModel}
@@ -319,10 +315,11 @@ function SettingsForm() {
           </div>
 
           <div>
-            <label className="block text-xs uppercase font-semibold text-neutral-400 mb-1">
+            <label htmlFor="bio" className="block text-xs uppercase font-semibold text-neutral-400 mb-1">
               Bio / Race Highlights
             </label>
             <textarea
+              id="bio"
               rows={3}
               placeholder="Tell fans and scouts about your track journey..."
               value={bio}
@@ -347,7 +344,7 @@ function SettingsForm() {
 export default function SettingsPage() {
   return (
     <div className="min-h-screen bg-black text-white p-4 md:p-8">
-      <Suspense fallback={<div className="text-center py-16 text-neutral-500">Loading settings...</div>}>
+      <Suspense fallback={<div className="text-center py-16 text-neutral-400">Loading settings...</div>}>
         <SettingsForm />
       </Suspense>
     </div>

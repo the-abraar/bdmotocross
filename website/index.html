@@ -124,6 +124,11 @@
           <svg class="i-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6m0-6l-5 6"/></svg>
           <svg class="i-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 8.5a5 5 0 0 1 0 7M19.5 6a8.5 8.5 0 0 1 0 12"/></svg>
         </button>
+        <!-- WCAG 2.2.2: the reel autoplays and loops, so it needs a pause control -->
+        <button class="phone-sound phone-pause" type="button" aria-label="Pause reel" aria-pressed="false">
+          <svg class="i-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg>
+          <svg class="i-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10-6.5z"/></svg>
+        </button>
       </div>
       <a href="#fixtures" class="next-card" data-reveal>
         <span class="mono tag">Next gate drop</span>
@@ -601,6 +606,7 @@
     <h3 class="mono">Podium record</h3>
     <ul class="results" id="d-results"></ul>
     <div id="d-extra"></div>
+    <a class="btn btn-ghost" id="d-page">Full profile →</a>
     <a class="btn btn-red" target="_blank" rel="noopener" id="d-wa">Message the club on WhatsApp ↗</a>
   </div>
 </dialog>

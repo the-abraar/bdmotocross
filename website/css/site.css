@@ -11,7 +11,7 @@
   --rail: 232px; /* desktop left nav width */
   --red: #e3262e;
   --red-hi: #ff4148;
-  --red-ink: #b81d24; /* red for small text on paper/bone (5.2:1) */
+  --red-ink: #a8191f; /* red for small text on paper/bone: 4.96:1 on sand #ddd2ba, 6.5:1 on bone */
   --green: #2fb34f;
   --gold: #d8b25a;
   --mute: #9b968a;
@@ -74,7 +74,7 @@ ul, ol { padding: 0; list-style: none; }
 .kicker.light span { color: var(--red-hi); }
 .kicker::after { content: ""; flex: 0 0 48px; height: 1px; background: currentColor; opacity: .5; }
 .kicker.light { color: var(--mute); }
-.kicker.ink-k { color: var(--ink); }
+.kicker.ink-k { color: #fff; } /* small text on red: white is 4.58:1, ink only 4.3:1 */
 .kicker.ink-k span { color: #fff; }
 
 .eyebrow { display: inline-flex; align-items: center; gap: 10px; font: 700 .76rem/1 var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--mute); margin-bottom: 28px; }
@@ -219,9 +219,10 @@ ul, ol { padding: 0; list-style: none; }
 .phone-hud b { white-space: nowrap; margin-left: auto; padding: 4px 8px; background: rgba(0, 0, 0, .55); border-radius: 99px; font-weight: 500; }
 .rec { width: 8px; height: 8px; border-radius: 50%; background: var(--red-hi); animation: blink 1.2s steps(2) infinite; }
 @keyframes blink { 50% { opacity: .2; } }
-.phone-sound { position: absolute; right: 20px; bottom: 20px; width: 44px; height: 44px; border-radius: 50%; background: rgba(0, 0, 0, .6); backdrop-filter: blur(6px); display: grid; place-items: center; }
+.phone-sound { position: absolute; right: 20px; top: 60px; /* under the HUD row: on phones the next-card overlaps the bottom of the reel */ width: 44px; height: 44px; border-radius: 50%; background: rgba(0, 0, 0, .6); backdrop-filter: blur(6px); display: grid; place-items: center; }
 .phone-sound svg { width: 20px; height: 20px; fill: none; stroke: var(--bone); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .phone-sound[aria-pressed="false"] .i-on, .phone-sound[aria-pressed="true"] .i-off { display: none; }
+.phone-pause { right: 72px; }
 
 .next-card {
   position: absolute; left: -12%; bottom: 8%; width: 250px; padding: 18px 20px; display: grid; gap: 6px;
@@ -586,7 +587,9 @@ ul, ol { padding: 0; list-style: none; }
 
 /* ---------- dialogs ---------- */
 dialog { padding: 0; border: 0; color: var(--bone); }
-dialog::backdrop { background-color: rgba(5, 5, 4, 0); backdrop-filter: blur(0); transition: background-color .4s var(--ease), backdrop-filter .4s var(--ease), display .4s, overlay .4s; transition-behavior: allow-discrete; }
+/* Keep scrolls over the backdrop or past a dialog's edge off the page underneath (progressive enhancement; no body overflow lock). */
+dialog:modal { overscroll-behavior: contain; }
+dialog::backdrop { background-color: rgba(5, 5, 4, 0); backdrop-filter: blur(0); overflow: hidden; overscroll-behavior: contain; transition: background-color .4s var(--ease), backdrop-filter .4s var(--ease), display .4s, overlay .4s; transition-behavior: allow-discrete; }
 dialog[open]::backdrop { background-color: rgba(5, 5, 4, .78); backdrop-filter: blur(6px); }
 @starting-style { dialog[open]::backdrop { background-color: rgba(5, 5, 4, 0); backdrop-filter: blur(0); } }
 .x { position: absolute; top: 16px; right: 16px; z-index: 5; width: 48px; height: 48px; border-radius: 50%; background: var(--bone); color: var(--ink); font-size: 26px; line-height: 1; transition: transform .4s var(--ease); }

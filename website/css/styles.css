@@ -21,6 +21,7 @@
 
   --red-racing: #dc2626;     /* Factory Crimson */
   --red-bright: #ef4444;     /* Bright Redline */
+  --red-text: #f87171;       /* red for text: 5.5:1 on the dark cards (#ef4444 was 4.0-4.4) */
   --red-deep: #991b1b;       /* Deep Paddock Red */
   --red-glow: rgba(220, 38, 38, 0.35);
 
@@ -70,6 +71,7 @@
 
   --red-racing: #dc2626;
   --red-bright: #ef4444;
+  --red-text: #dc2626;       /* 4.8:1 on white */
   --red-deep: #991b1b;
   --red-glow: rgba(220, 38, 38, 0.18);
 
@@ -189,16 +191,16 @@ textarea:focus-visible {
   font-weight: 800;
   letter-spacing: 2.5px;
   text-transform: uppercase;
-  color: var(--red-bright);
+  color: var(--red-text);
   margin-block-end: 10px;
 }
 
 .eyebrow-green {
-  color: var(--red-bright);
+  color: var(--red-text);
 }
 
 .eyebrow-red {
-  color: var(--red-bright);
+  color: var(--red-text);
 }
 
 .eyebrow-yellow {
@@ -302,7 +304,7 @@ textarea:focus-visible {
 
 .btn-outline:hover {
   border-color: var(--red-racing);
-  color: var(--red-bright);
+  color: var(--red-text);
   background-color: rgba(220, 38, 38, 0.08);
 }
 
@@ -679,7 +681,7 @@ textarea:focus-visible {
   font-weight: 800;
   letter-spacing: 1.5px;
   text-transform: uppercase;
-  color: var(--red-bright);
+  color: var(--red-text);
 }
 
 .live-rec-dot {
@@ -904,7 +906,7 @@ textarea:focus-visible {
 }
 
 .yt-direct-link {
-  color: var(--red-bright);
+  color: var(--red-text);
   font-family: var(--font-heading);
   font-size: 0.74rem;
   font-weight: 800;
@@ -940,7 +942,7 @@ textarea:focus-visible {
   font-weight: 800;
   letter-spacing: 1.5px;
   text-transform: uppercase;
-  color: var(--red-bright);
+  color: var(--red-text);
 }
 
 .hero-badge-dot {
@@ -976,7 +978,7 @@ textarea:focus-visible {
 .hero-title .text-green,
 .hero-title .text-crimson,
 .hero-title .text-red-bright {
-  color: var(--red-bright);
+  color: var(--red-text);
   text-shadow: 0 0 30px var(--red-glow);
 }
 
@@ -1030,11 +1032,11 @@ textarea:focus-visible {
 }
 
 .stat-number.accent-red {
-  color: var(--red-bright);
+  color: var(--red-text);
 }
 
 .stat-number.accent-green {
-  color: var(--red-bright);
+  color: var(--red-text);
 }
 
 .stat-number.accent-yellow {
@@ -1230,7 +1232,7 @@ textarea:focus-visible {
 
 .about-badge-icon {
   font-size: 2.2rem;
-  color: var(--red-bright);
+  color: var(--red-text);
 }
 
 .about-badge-text b {
@@ -1370,7 +1372,7 @@ textarea:focus-visible {
   font-weight: 800;
   letter-spacing: 2px;
   text-transform: uppercase;
-  color: var(--red-bright);
+  color: var(--red-text);
   margin-block-end: 6px;
 }
 
@@ -1625,7 +1627,7 @@ textarea:focus-visible {
 }
 
 .racer-permalink:hover {
-  color: var(--red-bright);
+  color: var(--red-text);
 }
 
 /* ==========================================================================
@@ -1856,7 +1858,7 @@ textarea:focus-visible {
 }
 
 .feature-bullet {
-  color: var(--red-bright);
+  color: var(--red-text);
   font-weight: 800;
   flex-shrink: 0;
 }
@@ -2035,7 +2037,7 @@ textarea:focus-visible {
   font-family: var(--font-display);
   font-size: 2rem;
   line-height: 1;
-  color: var(--red-bright);
+  color: var(--red-text);
 }
 
 .curriculum-info h4 {
@@ -2351,7 +2353,7 @@ textarea:focus-visible {
   font-size: 1.25rem;
   font-weight: 900;
   text-transform: uppercase;
-  color: var(--red-bright);
+  color: var(--red-text);
   letter-spacing: 0.5px;
 }
 
@@ -2393,7 +2395,7 @@ textarea:focus-visible {
 .event-type-badge.type-championship {
   background-color: rgba(220, 38, 38, 0.18);
   border-color: rgba(220, 38, 38, 0.45);
-  color: var(--red-bright);
+  color: var(--red-text);
 }
 
 .event-action {
@@ -2424,7 +2426,7 @@ textarea:focus-visible {
 .event-specs-btn:hover {
   background-color: var(--bg-card-hover);
   border-color: var(--red-bright);
-  color: var(--red-bright);
+  color: var(--red-text);
 }
 
 .toggle-arrow {
@@ -2482,7 +2484,7 @@ textarea:focus-visible {
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.8px;
-  color: var(--red-bright);
+  color: var(--red-text);
 }
 
 .telemetry-value {
@@ -2588,7 +2590,7 @@ textarea:focus-visible {
 
 .gallery-tag {
   font-size: 0.75rem;
-  color: var(--red-bright);
+  color: var(--red-text);
   font-weight: 700;
   letter-spacing: 1px;
   text-transform: uppercase;
@@ -2734,7 +2736,7 @@ textarea:focus-visible {
   font-weight: 800;
   letter-spacing: 1.5px;
   text-transform: uppercase;
-  color: var(--red-bright);
+  color: var(--red-text);
   margin-block-end: 6px;
 }
 
@@ -2809,7 +2811,7 @@ textarea:focus-visible {
   display: grid;
   place-items: center;
   font-size: 1.2rem;
-  color: var(--red-bright);
+  color: var(--red-text);
 }
 
 .contact-detail-text b {
@@ -2818,7 +2820,7 @@ textarea:focus-visible {
   font-size: 0.85rem;
   letter-spacing: 1px;
   text-transform: uppercase;
-  color: var(--red-bright);
+  color: var(--red-text);
 }
 
 .contact-detail-text a,
@@ -2830,7 +2832,7 @@ textarea:focus-visible {
 }
 
 .contact-detail-text a:hover {
-  color: var(--red-bright);
+  color: var(--red-text);
 }
 
 /* Social Buttons */
@@ -3273,7 +3275,7 @@ textarea:focus-visible {
 }
 
 .footer-nav a:hover {
-  color: var(--red-bright);
+  color: var(--red-text);
 }
 
 .footer-bottom {
@@ -3596,7 +3598,7 @@ textarea:focus-visible {
 [data-theme="light"] .video-section-pill:hover {
   background: rgba(220, 38, 38, 0.08);
   border-color: rgba(220, 38, 38, 0.3);
-  color: var(--red-bright);
+  color: var(--red-text);
 }
 
 [data-theme="light"] .video-section-pill.active {
@@ -4081,7 +4083,7 @@ textarea:focus-visible {
   font-weight: 800;
   letter-spacing: 0.8px;
   text-transform: uppercase;
-  color: var(--red-bright);
+  color: var(--red-text);
   margin-block-end: 8px;
 }
 
