@@ -5,6 +5,7 @@ import Link from "next/link";
 import { createClient } from "@/utils/supabase/client";
 import { RoleBadge, UserRole } from "@/components/RoleBadge";
 import { YouTubeEmbed } from "@/components/YouTubeEmbed";
+import { isExec } from "@/utils/roles";
 
 interface PostItem {
   id: string;
@@ -24,9 +25,21 @@ interface PostItem {
 export default function FeedPage() {
   const [posts, setPosts] = useState<PostItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [canAdmin, setCanAdmin] = useState(false);
 
   useEffect(() => {
     const supabase = createClient();
+
+    // UI only: the roster page and provisionRiderAccount check the role on the server.
+    supabase.auth.getUser().then(async ({ data: { user } }) => {
+      if (!user) return;
+      const { data } = await supabase
+        .from("profiles")
+        .select("role, secondary_role")
+        .eq("id", user.id)
+        .single();
+      setCanAdmin(isExec(data));
+    });
 
     async function loadFeed() {
       const { data, error } = await supabase
@@ -90,20 +103,22 @@ export default function FeedPage() {
             >
               Settings
             </Link>
-            <Link
-              href="/admin/roster"
-              className="px-4 py-2 text-sm bg-rose-600 hover:bg-rose-500 rounded-lg transition-colors font-semibold"
-            >
-              Roster Admin
-            </Link>
+            {canAdmin && (
+              <Link
+                href="/admin/roster"
+                className="px-4 py-2 text-sm bg-rose-600 hover:bg-rose-500 rounded-lg transition-colors font-semibold"
+              >
+                Roster Admin
+              </Link>
+            )}
           </div>
         </header>
 
         {loading ? (
-          <div className="text-center py-12 text-neutral-500">Loading paddock updates...</div>
+          <div className="text-center py-12 text-neutral-400">Loading paddock updates...</div>
         ) : posts.length === 0 ? (
           <div className="text-center py-12 bg-neutral-900 border border-neutral-800 rounded-2xl text-neutral-400">
-            No track updates posted yet. Check back soon!
+            No track updates yet. Riders post race logs here after every event.
           </div>
         ) : (
           <div className="space-y-4">
@@ -137,7 +152,7 @@ export default function FeedPage() {
                         <span className="text-xs text-neutral-400">@{post.profiles.username}</span>
                       </div>
                     </Link>
-                    <span className="text-xs text-neutral-500">
+                    <span className="text-xs text-neutral-400">
                       {new Date(post.created_at).toLocaleDateString()}
                     </span>
                   </div>

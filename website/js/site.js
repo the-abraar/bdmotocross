@@ -104,12 +104,16 @@
   const reel = phone && $('video', phone), conn = navigator.connection;
   const cheap = !conn || (!conn.saveData && !/(^|-)(2g|3g)$/.test(conn.effectiveType || ''));
   if (reel && cheap && !reduce) addEventListener('load', () => reel.play().catch(() => {}), { once: true });
-  const snd = $('.phone-sound');
+  const snd = $('.phone-sound:not(.phone-pause)'), pause = $('.phone-pause');
   snd?.addEventListener('click', () => {
     reel.muted = !reel.muted; reel.play().catch(() => {});
     snd.setAttribute('aria-pressed', !reel.muted);
     snd.setAttribute('aria-label', reel.muted ? 'Play reel with sound' : 'Mute reel');
   });
+  // Pause/play (WCAG 2.2.2). Pressed = paused; synced to the video so autoplay and the sound button keep it right.
+  pause?.addEventListener('click', () => { if (reel.paused) reel.play().catch(() => {}); else reel.pause(); });
+  const syncPause = () => pause?.setAttribute('aria-pressed', reel.paused);
+  reel?.addEventListener('play', syncPause); reel?.addEventListener('pause', syncPause); if (reel) syncPause();
 
   /* ---------- count-up stats ---------- */
   const countIO = new IntersectionObserver(entries => entries.forEach(en => {
@@ -241,14 +245,14 @@
   /* ---------- rider dossiers ---------- */
   const RIDERS = {
     mr99: {
-      num: '99', role: 'Director · Pro track champion', name: 'Md. Mahabubur Rahman Hafiz', img: 'images/race-start.jpg',
+      num: '99', role: 'Director · Pro track champion', name: 'Md. Mahabubur Rahman Hafiz', img: 'images/race-start.jpg', page: 'racers/mahabubur-rahman-hafiz.html',
       bio: 'Widely known across Bangladeshi motorsport as MR99, he is the founding Director of Bangladesh Motocross Club & Academy and a pro track champion. Based in Chittagong, he has dedicated his career to building competitive tracks, organising safety protocols and coaching the next generation of riders. As Director and lead tactician he oversees racer contracts and track inspections, and leads expedition trials across Bangladesh.',
       specs: [['Racing ID', 'MR99'], ['Club role', 'Director & lead tactician'], ['Class', 'Pro Track 250cc'], ['Machine', 'Honda CRF250R (4-stroke DOHC)'], ['Base', 'Chittagong, Bangladesh'], ['Partners', 'DCS · Moto Freak Lab']],
       results: [['Champion', 'Champion of the Curves 2025', 'Pro Track', 'gold'], ['P2', 'Chittagong Hill Track Trial 2025', 'Pro Track · 1st runner-up'], ['P3', 'Furious Track Trial 2025', 'Pro Track · 2nd runner-up'], ['P5', 'Moto Madness 2025', 'Pro Track · 4th runner-up']],
       docs: [['images/club-delegation-handover-ceremony.jpg', 'Racer induction ceremony'], ['images/team-trail-srimongol-sylhet.jpg', 'Srimongol trail expedition']]
     },
     bulbul: {
-      num: '07', role: 'Official academy mentor · Lead track coach', name: 'Salauddin Ahmed Bulbul', img: 'images/baundal-bulbul.jpg',
+      num: '07', role: 'Official academy mentor · Lead track coach', name: 'Salauddin Ahmed Bulbul', img: 'images/baundal-bulbul.jpg', page: 'mentors/salauddin-ahmed-bulbul.html',
       bio: 'Known on the track as Baundal Bulbul (#07). Appointed Official Mentor of the academy, he leads student rider development, track discipline and technical instruction. After formal international training in India, he actively competes in premier off-road events across Bangladesh and South Asia.',
       quote: '“Motocross demands complete synchrony between the machine and the rider’s mind. We train students to understand friction, suspension compression and track topography before chasing top-end speed. Safety gear and mental composure are our foundation.”',
       specs: [['Designation', 'Official academy mentor (1-yr term)'], ['Racing code', 'Baundal Bulbul #07'], ['Class', 'Pro Track & Enduro 250cc'], ['Machine', 'Yamaha YZ250F (4-stroke DOHC)'], ['Hometown', 'Narsingdi, Bangladesh'], ['Certified by', 'TWM Academy of Moto Adventure, Kolkata']],
@@ -256,14 +260,14 @@
       note: '<b>Enduro & Motocross — 6-month intensive course.</b> TWM Academy of Moto Adventure, Kolkata: competitive dirt dynamics, centre-of-gravity balance, rut navigation, high-speed berm cornering, obstacle clearance and track marshaling standards.'
     },
     sharif: {
-      num: '05', role: 'Pro track racer · Racing code 05', name: 'Sharif ON Track', img: 'images/sharif-on-track.jpg',
+      num: '05', role: 'Pro track racer · Racing code 05', name: 'Sharif ON Track', img: 'images/sharif-on-track.jpg', page: 'racers/sharif-on-track.html',
       bio: 'Mohammad Sharif Hossain is one of the club’s premier high-speed circuit competitors, representing Chittagong. Known for aggressive lines, unflinching corner entry and fearless throttle discipline in mud and clay, he has represented BMCA with distinction across national off-road meets.',
       specs: [['Racing code', '05'], ['Class', 'Pro Track 250cc'], ['Machine', 'Suzuki RM-Z250 (4-stroke)'], ['Base', 'Chittagong & Cumilla, BD'], ['Contract', '2-year pro track tenure'], ['Partners', 'DCS · Moto Freak Lab']],
       results: [['P2', 'FBR Mega Get Together CampFest 2025', 'Off-road track trail S1 · Feni Bike Riders · ৳12,000 & CFMoto medal'], ['P3', 'Suzuki Off-Road Championship 2026', 'Pro Category · 2nd runner-up']],
       docs: [['images/appointment-letter-sharif-on-track.jpg', 'Appointment letter (নিয়োগপত্র)'], ['images/sharif-signing-contract.jpg', 'Contract signing'], ['images/sharif-fbr-podium-trophy.jpg', 'FBR CampFest podium']]
     },
     sultan: {
-      num: '77', role: 'Pro category racer · #77', name: 'Sultan Sheikh', img: 'images/sultan-sheikh.jpg',
+      num: '77', role: 'Pro category racer · #77', name: 'Sultan Sheikh', img: 'images/sultan-sheikh.jpg', page: 'racers/sultan-sheikh.html',
       bio: 'Md. Sultan Ahmed — Sultan Sheikh #77 — is an elite Pro Category competitor from Sylhet. His fearless style on technical dirt slopes and steep hill trails has made him a front-runner in national off-road trials, with podiums in major national motocross tournaments.',
       specs: [['Racing number', '#77'], ['Class', 'Pro Open Category'], ['Machine', 'KTM 250 SX-F (4-stroke)'], ['Base', 'Sylhet & Chittagong, BD'], ['Contract', '2-year pro category tenure'], ['Partners', 'DCS · Moto Freak Lab']],
       results: [['P2', 'Moto Madness 2025 — Season 2', 'Pro Category · 1st runner-up'], ['P3', 'Chattogram Hill Track Champion 2025', 'Pro Category · 2nd runner-up']],
@@ -285,6 +289,7 @@
       (r.docs ? `<h3 class="mono" style="margin:20px 0 12px;color:var(--mute)">On file</h3><div class="d-docs">${r.docs.map(([src, label], i) => `<button type="button" data-doc="${i}"><img src="${src}" alt="" loading="lazy">${esc(label)}</button>`).join('')}</div>` : '');
     $$('[data-doc]', dlg).forEach(b => b.addEventListener('click', () =>
       lbOpen(r.docs.map(([src, label]) => ({ src, alt: label, cap: label })), +b.dataset.doc)));
+    $('#d-page').href = r.page;
     $('#d-wa').href = `https://wa.me/${WA}?text=${encodeURIComponent(`Hello BMCA, I'd like to connect about ${r.name}.`)}`;
     dlg.showModal(); dlg.scrollTop = 0;
     track('dossier_opened', { rider: id });

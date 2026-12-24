@@ -63,7 +63,7 @@ describe("provisionRiderAccount Server Action", () => {
     formData.append("role", "cadet");
     formData.append("tempPassword", "TempPass123!");
 
-    await expect(provisionRiderAccount(formData)).rejects.toThrow(/Forbidden: Executive authority required/);
+    await expect(provisionRiderAccount(formData)).rejects.toThrow(/Only club executives can add riders/);
     expect(mockCreateUser).not.toHaveBeenCalled();
   });
 
