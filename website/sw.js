@@ -3,7 +3,7 @@
  * Service Worker: Offline Trackside Shell & Circuit Cache
  */
 
-const CACHE_NAME = 'bmca-cache-v7';
+const CACHE_NAME = 'bmca-cache-v8';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
