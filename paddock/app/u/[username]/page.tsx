@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { createClient } from "@supabase/supabase-js";
 import { RoleBadge, UserRole } from "@/components/RoleBadge";
@@ -10,6 +11,31 @@ export const revalidate = 3600;
 // Empty list: no build-time pages, but each profile is cached (ISR) after its first request.
 export function generateStaticParams() {
   return [];
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ username: string }>;
+}): Promise<Metadata> {
+  const cleanUser = (await params).username.toLowerCase();
+  const supabase = createClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+  );
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("full_name")
+    .eq("username", cleanUser)
+    .single();
+
+  if (!profile) return {};
+
+  return {
+    title: `${profile.full_name} (@${cleanUser})`,
+    description: `${profile.full_name}'s rider profile and race log on the Bangladesh Motocross Club & Academy paddock.`,
+    alternates: { canonical: `/u/${cleanUser}` },
+  };
 }
 
 export default async function ProfilePage({

@@ -577,8 +577,9 @@ ul, ol { padding: 0; list-style: none; }
 .foot-top { display: flex; align-items: center; gap: 40px; flex-wrap: wrap; }
 .foot-top img { width: 130px; height: auto; }
 .foot-top nav { display: flex; flex-wrap: wrap; gap: 4px 24px; flex: 1; }
-.foot-top nav a { font-weight: 700; text-transform: uppercase; letter-spacing: .06em; font-size: .82rem; color: var(--mute); transition: color .2s; }
-.foot-top nav a:hover { color: var(--bone); }
+.foot-riders { display: flex; flex-wrap: wrap; gap: 4px 24px; margin-top: 28px; }
+.foot-top nav a, .foot-riders a { font-weight: 700; text-transform: uppercase; letter-spacing: .06em; font-size: .82rem; color: var(--mute); transition: color .2s; }
+.foot-top nav a:hover, .foot-riders a:hover { color: var(--bone); }
 .to-top { color: var(--red-hi); }
 .foot-word { font-size: clamp(28px, 9.2vw, 150px); line-height: .85; margin: 56px 0 28px; color: transparent; -webkit-text-stroke: 1px rgba(244, 240, 231, .22); white-space: nowrap; }
 .foot-bottom { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; color: var(--mute); padding-top: 22px; border-top: 1px solid var(--line); font-size: .75rem; }
