@@ -15,7 +15,8 @@ self.addEventListener('fetch', (e) => {
   const fonts = url.hostname.endsWith('fonts.googleapis.com') || url.hostname.endsWith('fonts.gstatic.com');
   if (url.origin !== location.origin && !fonts) return;
   e.respondWith((async () => {
-    const cached = await caches.match(e.request, { ignoreSearch: !fonts });
+    // Only this worker's cache: a global caches.match() can return the site worker's older copy, which is never refreshed here.
+    const cached = await (await caches.open(CACHE)).match(e.request, { ignoreSearch: !fonts });
     const fresh = fetch(e.request).then(async (res) => {
       if (res.ok || res.type === 'opaque') await (await caches.open(CACHE)).put(e.request, res.clone());
       return res;

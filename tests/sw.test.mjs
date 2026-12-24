@@ -17,3 +17,22 @@ test('site service worker deletes only its own old caches', async () => {
   await done;
   assert.deepEqual(deleted, ['bmca-cache-v1']);
 });
+
+for (const file of ['sw.js', 'timing/sw.js']) {
+  test(`website/${file} answers from its own cache, not another worker's older copy`, async () => {
+    const on = {};
+    const src = readFileSync(new URL(`../website/${file}`, import.meta.url), 'utf8');
+    const own = src.match(/const CACHE(?:_NAME)? = '([^']+)'/)[1];
+    const res = { ok: true, status: 200, type: 'basic', clone: () => res };
+    vm.runInNewContext(src, {
+      URL,
+      location: { origin: 'https://site.test' },
+      self: { addEventListener: (type, fn) => { on[type] = fn; } },
+      fetch: async () => res,
+      caches: { match: async () => 'other cache', open: async (name) => ({ match: async () => name, put: async () => {} }) },
+    });
+    let answer;
+    on.fetch({ request: { method: 'GET', url: 'https://site.test/timing/' }, respondWith: (p) => { answer = p; }, waitUntil() {} });
+    assert.equal(await answer, own);
+  });
+}
