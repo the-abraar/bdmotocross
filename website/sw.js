@@ -37,7 +37,8 @@ self.addEventListener('activate', (event) => {
     caches.keys().then((keys) => {
       return Promise.all(
         keys.map((key) => {
-          if (key !== CACHE_NAME) {
+          // Only this worker's old caches: /timing/ keeps its own offline copy (bmca-timing-*).
+          if (key.startsWith('bmca-cache-') && key !== CACHE_NAME) {
             return caches.delete(key);
           }
         })
