@@ -27,7 +27,7 @@ The BMCA digital ecosystem is split into two complementary production tiers oper
 .
 ├── .github/workflows/
 │   ├── deploy.yml            # Automated GitHub Pages CI/CD workflow for website/
-│   └── keep-alive.yml        # Scheduled Supabase free-tier keep-alive ping
+│   └── keep-alive.yml        # Scheduled Supabase keep-alive ping (skips until the SUPABASE_URL and SUPABASE_ANON_KEY repo secrets are set)
 ├── docs/                     # Strategic architecture, PRD, and research documentation
 │   ├── architecture_for_profiles.md # Technical architecture specification (v2.1)
 │   ├── PRD_for_profiles.md   # Product requirements document for rider profiles & paddock
