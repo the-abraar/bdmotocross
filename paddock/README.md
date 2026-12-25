@@ -13,8 +13,8 @@ The **BMCA Rider Paddock** is the official digital paddock and social networking
 ## ⚡ Key Features
 
 - **Public Rider Profiles (`/u/:username`):** High-speed vanity URLs with dynamic role badges (`[DIRECTOR]`, `[HEAD COACH]`, `[PRO RACER]`, `[CADET]`, `[RIDER]`).
-- **Paddock Live Feed (`/feed`):** Trackside discussion board supporting rich commentary, user mentions, and YouTube facades.
-- **Client-Side Compressed Media:** Native 1200px WebP photo uploads stored in Supabase's `paddock-media` bucket (zero broken Discord CDN links).
+- **Paddock Live Feed (`/feed`):** Public, read-only list of track updates with YouTube facades. **Planned:** posting from the app, with user mentions.
+- **Client-Side Compressed Media (planned):** 1200px WebP photo uploads to Supabase's `paddock-media` bucket. The bucket and the compression helper exist; no screen uses them yet.
 - **Trackside Mobile Roster Admin (`/admin/roster`):** Secure mobile provisioning for club officials to onboard riders trackside without database CLI tools.
 - **WhatsApp Privacy Opt-in:** Separate `profile_contacts` table ensuring personal WhatsApp contact details remain private by default unless explicitly made public by the rider.
 - **Hardened PostgreSQL Security:** Strict column-level write permissions, non-bypassable password reset policies, and SECURITY DEFINER search path pinning.
