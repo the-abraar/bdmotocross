@@ -1,17 +1,26 @@
 "use client";
 
 import { useEffect, useState, Suspense } from "react";
+import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
 import { createClient } from "@/utils/supabase/client";
 import { purgeEdgeProfileCache } from "@/app/actions/purgeProfileCache";
 import { StatusMessage } from "@/components/StatusMessage";
+import { isSignedOut } from "@/utils/authErrors";
+import { WHATSAPP_REGEX } from "@/utils/validation";
+import { PasswordForm } from "./PasswordForm";
 
 function SettingsForm() {
   const searchParams = useSearchParams();
   const router = useRouter();
-  const forceReset = searchParams.get("forceReset") === "true";
+  const [mustChangePassword, setMustChangePassword] = useState(
+    searchParams.get("forceReset") === "true"
+  );
 
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const [signOutFailed, setSignOutFailed] = useState(false);
   const [saving, setSaving] = useState(false);
   const [statusMsg, setStatusMsg] = useState("");
   const [isError, setIsError] = useState(false);
@@ -25,94 +34,98 @@ function SettingsForm() {
   const [whatsappNumber, setWhatsappNumber] = useState("");
   const [whatsappPublic, setWhatsappPublic] = useState(false);
 
-  // Password reset state
-  const [newPassword, setNewPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
-
   useEffect(() => {
     const supabase = createClient();
 
     async function loadProfile() {
-      const { data: { user } } = await supabase.auth.getUser();
+      const { data: { user }, error: userError } = await supabase.auth.getUser();
       if (!user) {
-        router.push("/login");
+        if (isSignedOut(userError)) {
+          router.push("/login");
+        } else {
+          setLoadFailed(true);
+          setLoading(false);
+        }
         return;
       }
 
-      const { data: profile } = await supabase
-        .from("profiles")
-        .select("username, full_name, racing_number, bike_model, bio")
-        .eq("id", user.id)
-        .single();
+      const [{ data: active }, { data: profile, error: profileError }, { data: contact, error: contactError }] =
+        await Promise.all([
+          supabase.rpc("is_active_member", { user_id: user.id }),
+          supabase
+            .from("profiles")
+            .select("username, full_name, racing_number, bike_model, bio")
+            .eq("id", user.id)
+            .single(),
+          supabase
+            .from("profile_contacts")
+            .select("whatsapp_number, whatsapp_public")
+            .eq("profile_id", user.id)
+            .maybeSingle(),
+        ]);
 
-      if (profile) {
-        setUsername(profile.username || "");
-        setFullName(profile.full_name || "");
-        setRacingNumber(profile.racing_number || "");
-        setBikeModel(profile.bike_model || "");
-        setBio(profile.bio || "");
+      // null = the check itself failed: keep what the login page said.
+      if (active !== null) setMustChangePassword(!active);
+
+      // An empty form here would overwrite the real profile on save.
+      if (profileError || contactError) {
+        setLoadFailed(true);
+        setLoading(false);
+        return;
       }
 
-      const { data: contact } = await supabase
-        .from("profile_contacts")
-        .select("whatsapp_number, whatsapp_public")
-        .eq("profile_id", user.id)
-        .maybeSingle();
-      if (contact) {
-        setWhatsappNumber(contact.whatsapp_number || "");
-        setWhatsappPublic(contact.whatsapp_public);
-      }
+      setUsername(profile.username || "");
+      setFullName(profile.full_name || "");
+      setRacingNumber(profile.racing_number || "");
+      setBikeModel(profile.bike_model || "");
+      setBio(profile.bio || "");
+      setWhatsappNumber(contact?.whatsapp_number || "");
+      setWhatsappPublic(contact?.whatsapp_public ?? false);
       setLoading(false);
     }
 
     loadProfile();
-  }, [router]);
+  }, [router, attempt]);
 
-  async function handlePasswordChange(e: React.FormEvent) {
-    e.preventDefault();
-    if (newPassword.length < 8) {
-      setIsError(true);
-      setStatusMsg("Password must be at least 8 characters.");
-      return;
-    }
-    if (newPassword !== confirmPassword) {
-      setIsError(true);
-      setStatusMsg("Passwords do not match.");
-      return;
-    }
-
-    setSaving(true);
-    setStatusMsg("");
-    setIsError(false);
-
+  async function handleSignOut() {
     const supabase = createClient();
-    const { error } = await supabase.auth.updateUser({ password: newPassword });
-
-    if (error) {
-      setIsError(true);
-      setStatusMsg(error.message);
-      setSaving(false);
+    // "local" ends the session on this device even when it is offline.
+    await supabase.auth.signOut({ scope: "local" });
+    const { data: { session } } = await supabase.auth.getSession();
+    if (session) {
+      setSignOutFailed(true);
       return;
     }
-
-    setStatusMsg("Password saved. Your account is active.");
-    setSaving(false);
-    setTimeout(() => {
-      router.push("/feed");
-    }, 1200);
+    router.replace("/login");
+    router.refresh(); // drops this member's pages from the client cache
   }
 
   async function handleProfileSave(e: React.FormEvent) {
     e.preventDefault();
+    const whatsapp = whatsappNumber.trim();
+    if (whatsapp && !WHATSAPP_REGEX.test(whatsapp)) {
+      setIsError(true);
+      setStatusMsg(
+        "Check the WhatsApp number: use only digits, spaces and dashes, with an optional + at the start. Example: +8801712345678."
+      );
+      return;
+    }
+
     setSaving(true);
     setStatusMsg("");
     setIsError(false);
 
     const supabase = createClient();
-    const { data: { user } } = await supabase.auth.getUser();
+    const { data: { user }, error: userError } = await supabase.auth.getUser();
 
     if (!user) {
-      router.push("/login");
+      if (isSignedOut(userError)) {
+        router.push("/login");
+        return;
+      }
+      setIsError(true);
+      setStatusMsg("Can't reach the paddock, so nothing was saved. Check your connection and try again.");
+      setSaving(false);
       return;
     }
 
@@ -131,25 +144,32 @@ function SettingsForm() {
       ? { error: null }
       : await supabase.from("profile_contacts").upsert({
           profile_id: user.id,
-          whatsapp_number: whatsappNumber.trim() || null,
-          whatsapp_public: whatsappPublic && whatsappNumber.trim() !== "",
+          whatsapp_number: whatsapp || null,
+          whatsapp_public: whatsappPublic && whatsapp !== "",
           updated_at: new Date().toISOString(),
         });
 
-    if (error || contactError) {
+    if (error) {
       setIsError(true);
-      setStatusMsg((error || contactError)!.message);
+      setStatusMsg("Couldn't save your profile. Check your connection and try again.");
       setSaving(false);
       return;
     }
 
-    // Purge edge cache for this profile
-    if (username) {
+    // Purge edge cache for this profile, even if only the WhatsApp number failed to save
+    let purged = true;
+    try {
       await purgeEdgeProfileCache(username);
+    } catch {
+      purged = false;
     }
 
-    setIsError(false);
-    setStatusMsg("Profile saved. Your public page updates within a minute.");
+    if (contactError) {
+      setIsError(true);
+      setStatusMsg("Your profile is saved, but the WhatsApp number is not. Try again.");
+    } else {
+      setStatusMsg(`Profile saved. Your public page updates within ${purged ? "a minute" : "an hour"}.`);
+    }
     setSaving(false);
   }
 
@@ -159,75 +179,35 @@ function SettingsForm() {
 
   return (
     <div className="max-w-xl mx-auto space-y-8">
-      <div>
-        <h1 className="text-3xl font-black italic tracking-wider text-rose-600">
-          MEMBER SETTINGS
-        </h1>
-        <p className="text-neutral-400 text-sm mt-1">
-          Manage your BMCA identity and track machine specifications.
-        </p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="text-3xl font-black italic tracking-wider text-rose-600">
+            MEMBER SETTINGS
+          </h1>
+          <p className="text-neutral-400 text-sm mt-1">
+            Manage your BMCA identity and track machine specifications.
+          </p>
+          {username && (
+            <Link href={`/u/${username}`} className="inline-block mt-2 text-sm font-semibold underline">
+              View my public profile
+            </Link>
+          )}
+        </div>
+        <button
+          type="button"
+          onClick={handleSignOut}
+          className="px-4 py-2 text-sm bg-neutral-800 hover:bg-neutral-700 rounded-lg transition-colors font-semibold"
+        >
+          Sign out
+        </button>
       </div>
 
-      <StatusMessage message={statusMsg} isError={isError} />
+      <StatusMessage
+        message={signOutFailed ? "Couldn't sign you out. Try again before you hand over this phone." : ""}
+        isError
+      />
 
-      {/* Mandatory Password Reset Gate */}
-      {forceReset && (
-        <div className="bg-neutral-900 border border-rose-800/60 rounded-2xl p-6 space-y-4">
-          <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse" />
-            <h2 className="text-lg font-bold text-rose-400 uppercase tracking-wide">
-              Mandatory Password Change Required
-            </h2>
-          </div>
-          <p className="text-neutral-300 text-sm">
-            Set your own password to finish activating your account.
-          </p>
-
-          <form onSubmit={handlePasswordChange} className="space-y-4">
-            <div>
-              <label htmlFor="new-password" className="block text-xs uppercase font-semibold text-neutral-400 mb-1">
-                New Password (min 8 chars)
-              </label>
-              <input
-                id="new-password"
-                name="new-password"
-                type="password"
-                autoComplete="new-password"
-                required
-                value={newPassword}
-                onChange={(e) => setNewPassword(e.target.value)}
-                placeholder="••••••••"
-                className="w-full px-4 py-2.5 bg-neutral-950 border border-neutral-800 rounded-lg text-white"
-              />
-            </div>
-
-            <div>
-              <label htmlFor="confirm-password" className="block text-xs uppercase font-semibold text-neutral-400 mb-1">
-                Confirm New Password
-              </label>
-              <input
-                id="confirm-password"
-                name="confirm-password"
-                type="password"
-                autoComplete="new-password"
-                required
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                placeholder="••••••••"
-                className="w-full px-4 py-2.5 bg-neutral-950 border border-neutral-800 rounded-lg text-white"
-              />
-            </div>
-
-            <button
-              type="submit"
-              disabled={saving}
-              className="w-full py-3 bg-rose-600 hover:bg-rose-500 font-bold uppercase rounded-lg transition-colors disabled:opacity-50"
-            >
-              {saving ? "Updating Password..." : "Set Personal Password"}
-            </button>
-          </form>
-        </div>
-      )}
+      {mustChangePassword && <PasswordForm required />}
 
       {/* Profile Details Form */}
       <div className="bg-neutral-900 border border-neutral-800 rounded-2xl p-6">
@@ -235,108 +215,133 @@ function SettingsForm() {
           Rider Profile Details
         </h2>
 
-        <form onSubmit={handleProfileSave} className="space-y-4">
-          <div>
-            <label htmlFor="username" className="block text-xs uppercase font-semibold text-neutral-400 mb-1">
-              Username (can&apos;t be changed)
-            </label>
-            <input
-              id="username"
-              type="text"
-              disabled
-              value={username}
-              className="w-full px-4 py-2.5 bg-neutral-950/60 border border-neutral-800 rounded-lg text-neutral-400 cursor-not-allowed"
-            />
+        {loadFailed ? (
+          <div role="alert" className="space-y-4">
+            <p className="text-neutral-300 text-sm">Couldn&apos;t load your profile. Try again.</p>
+            <button
+              type="button"
+              onClick={() => {
+                setLoadFailed(false);
+                setLoading(true);
+                setAttempt(attempt + 1);
+              }}
+              className="w-full py-3 bg-neutral-800 hover:bg-neutral-700 font-bold uppercase rounded-lg transition-colors"
+            >
+              Try again
+            </button>
           </div>
-
-          <div>
-            <label htmlFor="full-name" className="block text-xs uppercase font-semibold text-neutral-400 mb-1">
-              Full Name
-            </label>
-            <input
-              id="full-name"
-              type="text"
-              required
-              value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
-              className="w-full px-4 py-2.5 bg-neutral-950 border border-neutral-800 rounded-lg text-white"
-            />
-          </div>
-
-          <div className="grid grid-cols-2 gap-4">
+        ) : (
+          <form onSubmit={handleProfileSave} className="space-y-4">
             <div>
-              <label htmlFor="racing-number" className="block text-xs uppercase font-semibold text-neutral-400 mb-1">
-                Racing Number
+              <label htmlFor="username" className="block text-xs uppercase font-semibold text-neutral-400 mb-1">
+                Username (can&apos;t be changed)
               </label>
               <input
-                id="racing-number"
+                id="username"
                 type="text"
-                placeholder="e.g. 99"
-                value={racingNumber}
-                onChange={(e) => setRacingNumber(e.target.value)}
+                disabled
+                value={username}
+                className="w-full px-4 py-2.5 bg-neutral-950/60 border border-neutral-800 rounded-lg text-neutral-400 cursor-not-allowed"
+              />
+            </div>
+
+            <div>
+              <label htmlFor="full-name" className="block text-xs uppercase font-semibold text-neutral-400 mb-1">
+                Full Name
+              </label>
+              <input
+                id="full-name"
+                type="text"
+                maxLength={100}
+                required
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
                 className="w-full px-4 py-2.5 bg-neutral-950 border border-neutral-800 rounded-lg text-white"
               />
             </div>
-            <div>
-              <label htmlFor="whatsapp" className="block text-xs uppercase font-semibold text-neutral-400 mb-1">
-                WhatsApp number
-              </label>
-              <input
-                id="whatsapp"
-                type="text"
-                placeholder="+8801XXXXXXXXX"
-                value={whatsappNumber}
-                onChange={(e) => setWhatsappNumber(e.target.value)}
-                className="w-full px-4 py-2.5 bg-neutral-950 border border-neutral-800 rounded-lg text-white"
-              />
-              <label className="mt-2 flex items-center gap-2 text-xs text-neutral-400">
+
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label htmlFor="racing-number" className="block text-xs uppercase font-semibold text-neutral-400 mb-1">
+                  Racing Number
+                </label>
                 <input
-                  type="checkbox"
-                  checked={whatsappPublic}
-                  onChange={(e) => setWhatsappPublic(e.target.checked)}
+                  id="racing-number"
+                  type="text"
+                  maxLength={10}
+                  placeholder="e.g. 99"
+                  value={racingNumber}
+                  onChange={(e) => setRacingNumber(e.target.value)}
+                  className="w-full px-4 py-2.5 bg-neutral-950 border border-neutral-800 rounded-lg text-white"
                 />
-                Show my WhatsApp number on my public profile
-              </label>
+              </div>
+              <div>
+                <label htmlFor="whatsapp" className="block text-xs uppercase font-semibold text-neutral-400 mb-1">
+                  WhatsApp number
+                </label>
+                <input
+                  id="whatsapp"
+                  type="text"
+                  maxLength={20}
+                  placeholder="+8801XXXXXXXXX"
+                  value={whatsappNumber}
+                  onChange={(e) => setWhatsappNumber(e.target.value)}
+                  className="w-full px-4 py-2.5 bg-neutral-950 border border-neutral-800 rounded-lg text-white"
+                />
+                <label className="mt-2 flex items-center gap-2 text-xs text-neutral-400">
+                  <input
+                    type="checkbox"
+                    checked={whatsappPublic}
+                    onChange={(e) => setWhatsappPublic(e.target.checked)}
+                  />
+                  Show my WhatsApp number on my public profile
+                </label>
+              </div>
             </div>
-          </div>
 
-          <div>
-            <label htmlFor="bike-model" className="block text-xs uppercase font-semibold text-neutral-400 mb-1">
-              Track Machine / Bike Model
-            </label>
-            <input
-              id="bike-model"
-              type="text"
-              placeholder="e.g. 2024 KTM 250 SX-F"
-              value={bikeModel}
-              onChange={(e) => setBikeModel(e.target.value)}
-              className="w-full px-4 py-2.5 bg-neutral-950 border border-neutral-800 rounded-lg text-white"
-            />
-          </div>
+            <div>
+              <label htmlFor="bike-model" className="block text-xs uppercase font-semibold text-neutral-400 mb-1">
+                Track Machine / Bike Model
+              </label>
+              <input
+                id="bike-model"
+                type="text"
+                maxLength={100}
+                placeholder="e.g. 2024 KTM 250 SX-F"
+                value={bikeModel}
+                onChange={(e) => setBikeModel(e.target.value)}
+                className="w-full px-4 py-2.5 bg-neutral-950 border border-neutral-800 rounded-lg text-white"
+              />
+            </div>
 
-          <div>
-            <label htmlFor="bio" className="block text-xs uppercase font-semibold text-neutral-400 mb-1">
-              Bio / Race Highlights
-            </label>
-            <textarea
-              id="bio"
-              rows={3}
-              placeholder="Tell fans and scouts about your track journey..."
-              value={bio}
-              onChange={(e) => setBio(e.target.value)}
-              className="w-full px-4 py-2.5 bg-neutral-950 border border-neutral-800 rounded-lg text-white"
-            />
-          </div>
+            <div>
+              <label htmlFor="bio" className="block text-xs uppercase font-semibold text-neutral-400 mb-1">
+                Bio / Race Highlights
+              </label>
+              <textarea
+                id="bio"
+                rows={3}
+                placeholder="Tell fans and scouts about your track journey..."
+                value={bio}
+                onChange={(e) => setBio(e.target.value)}
+                className="w-full px-4 py-2.5 bg-neutral-950 border border-neutral-800 rounded-lg text-white"
+              />
+            </div>
 
-          <button
-            type="submit"
-            disabled={saving}
-            className="w-full py-3 bg-neutral-800 hover:bg-neutral-700 font-bold uppercase rounded-lg transition-colors disabled:opacity-50 mt-2"
-          >
-            {saving ? "Saving Changes..." : "Save Profile Details"}
-          </button>
-        </form>
+            <StatusMessage message={statusMsg} isError={isError} />
+
+            <button
+              type="submit"
+              disabled={saving}
+              className="w-full py-3 bg-neutral-800 hover:bg-neutral-700 font-bold uppercase rounded-lg transition-colors disabled:opacity-50 mt-2"
+            >
+              {saving ? "Saving Changes..." : "Save Profile Details"}
+            </button>
+          </form>
+        )}
       </div>
+
+      {!mustChangePassword && <PasswordForm required={false} />}
     </div>
   );
 }

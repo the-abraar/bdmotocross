@@ -8,3 +8,9 @@ export function loginErrorText(error: { message: string; name?: string; status?:
   }
   return "Sign-in failed. Try again in a moment.";
 }
+
+/** After getUser() finds no user: true if there is no session, false if the auth server couldn't be reached. */
+export function isSignedOut(error: { status?: number } | null) {
+  const status = error?.status ?? 0;
+  return !error || (status >= 400 && status < 500 && status !== 429);
+}
