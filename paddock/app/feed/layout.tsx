@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Community Feed",
   description:
-    "Race logs, photos and track updates posted by Bangladesh Motocross Club & Academy members.",
+    "Race logs and track updates from Bangladesh Motocross Club & Academy.",
   alternates: { canonical: "/feed" },
 };
 

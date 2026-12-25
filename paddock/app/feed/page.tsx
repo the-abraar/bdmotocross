@@ -6,6 +6,7 @@ import { createClient } from "@/utils/supabase/client";
 import { RoleBadge, UserRole } from "@/components/RoleBadge";
 import { YouTubeEmbed } from "@/components/YouTubeEmbed";
 import { isExec } from "@/utils/roles";
+import { isSignedOut } from "@/utils/authErrors";
 
 interface PostItem {
   id: string;
@@ -26,13 +27,17 @@ export default function FeedPage() {
   const [posts, setPosts] = useState<PostItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [canAdmin, setCanAdmin] = useState(false);
+  const [isGuest, setIsGuest] = useState(false);
 
   useEffect(() => {
     const supabase = createClient();
 
     // UI only: the roster page and provisionRiderAccount check the role on the server.
-    supabase.auth.getUser().then(async ({ data: { user } }) => {
-      if (!user) return;
+    supabase.auth.getUser().then(async ({ data: { user }, error }) => {
+      if (!user) {
+        setIsGuest(isSignedOut(error));
+        return;
+      }
       const { data } = await supabase
         .from("profiles")
         .select("role, secondary_role")
@@ -89,19 +94,19 @@ export default function FeedPage() {
   return (
     <div className="min-h-screen bg-black text-white p-4 md:p-8">
       <div className="max-w-3xl mx-auto space-y-6">
-        <header className="flex items-center justify-between border-b border-neutral-800 pb-4">
+        <header className="flex flex-wrap gap-3 items-center justify-between border-b border-neutral-800 pb-4">
           <div>
             <h1 className="text-3xl font-black italic tracking-wider text-rose-600">
-              BMCA PADDOCK FEED
+              <Link href="/">BMCA PADDOCK FEED</Link>
             </h1>
             <p className="text-neutral-400 text-sm">Live Trackside Community Stream</p>
           </div>
           <div className="flex gap-3">
             <Link
-              href="/settings"
+              href={isGuest ? "/login" : "/settings"}
               className="px-4 py-2 text-sm bg-neutral-800 hover:bg-neutral-700 rounded-lg transition-colors font-semibold"
             >
-              Settings
+              {isGuest ? "Sign in" : "Settings"}
             </Link>
             {canAdmin && (
               <Link
@@ -118,7 +123,7 @@ export default function FeedPage() {
           <div className="text-center py-12 text-neutral-400">Loading paddock updates...</div>
         ) : posts.length === 0 ? (
           <div className="text-center py-12 bg-neutral-900 border border-neutral-800 rounded-2xl text-neutral-400">
-            No track updates yet. Riders post race logs here after every event.
+            No track updates yet.
           </div>
         ) : (
           <div className="space-y-4">
