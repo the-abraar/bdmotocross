@@ -8,11 +8,16 @@ import { revalidatePath } from "next/cache";
 
 const ROLES = ["exec", "mentor", "pro_racer", "cadet", "rider"];
 
-export async function provisionRiderAccount(formData: FormData) {
+type ProvisionResult =
+  | { ok: true; username: string; tempPassword: string }
+  | { ok: false; error: string };
+
+// Expected failures are returned, not thrown: production builds hide the message of a thrown error.
+export async function provisionRiderAccount(formData: FormData): Promise<ProvisionResult> {
   // 1. Authenticate caller session & enforce executive authority
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) throw new Error("Unauthorized");
+  if (!user) return { ok: false, error: "You are signed out. Sign in again to add riders." };
 
   const { data: caller } = await supabase
     .from("profiles")
@@ -21,21 +26,21 @@ export async function provisionRiderAccount(formData: FormData) {
     .single();
 
   if (!isExec(caller)) {
-    throw new Error("Only club executives can add riders.");
+    return { ok: false, error: "Only club executives can add riders." };
   }
 
   // 2. Validate and sanitize inputs
   const rawUsername = String(formData.get("username") ?? "").toLowerCase().trim();
   if (!validateUsername(rawUsername)) {
-    throw new Error("Invalid username. Use 3-32 lowercase letters, numbers, or underscores.");
+    return { ok: false, error: "Invalid username. Use 3-32 lowercase letters, numbers, or underscores." };
   }
 
   const fullName = (formData.get("fullName") as string)?.trim() || "BMCA Member";
   const role = String(formData.get("role") || "rider");
-  if (!ROLES.includes(role)) throw new Error("Invalid role.");
+  if (!ROLES.includes(role)) return { ok: false, error: "Invalid role." };
   const tempPassword = formData.get("tempPassword") as string;
   if (!tempPassword || tempPassword.length < 8) {
-    throw new Error("Temporary password must be at least 8 characters.");
+    return { ok: false, error: "Temporary password must be at least 8 characters." };
   }
 
   const email = `${rawUsername}@members.bdmotocross.com`;
@@ -49,8 +54,19 @@ export async function provisionRiderAccount(formData: FormData) {
     app_metadata: { role }, // server-only; user_metadata is client-writable
   });
 
-  if (authError) throw new Error(authError.message);
+  if (authError) {
+    if (authError.code === "email_exists") {
+      return { ok: false, error: `Username @${rawUsername} is already taken. Choose another one.` };
+    }
+    if (authError.code === "weak_password") {
+      return { ok: false, error: "That temporary password is too easy to guess. Use a longer one." };
+    }
+    console.error("createUser failed:", authError.code, authError.message);
+    return { ok: false, error: "Couldn't create the account. Try again in a moment." };
+  }
 
   revalidatePath("/admin/roster");
-  return { success: true, username: rawUsername, tempPassword };
+  // A visit before the account existed left a cached 404 on this address.
+  revalidatePath(`/u/${rawUsername}`);
+  return { ok: true, username: rawUsername, tempPassword };
 }

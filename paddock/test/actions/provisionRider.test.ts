@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import { revalidatePath } from "next/cache";
 import { provisionRiderAccount } from "@/app/actions/provisionRider";
 
 vi.mock("next/cache", () => ({
@@ -42,7 +43,7 @@ describe("provisionRiderAccount Server Action", () => {
     vi.clearAllMocks();
   });
 
-  it("TC-SA-01: throws Unauthorized when user is not authenticated", async () => {
+  it("TC-SA-01: returns an error when user is not authenticated", async () => {
     mockGetUser.mockResolvedValue({ data: { user: null } });
     const formData = new FormData();
     formData.append("username", "cadet_shuvo");
@@ -50,10 +51,10 @@ describe("provisionRiderAccount Server Action", () => {
     formData.append("role", "cadet");
     formData.append("tempPassword", "TempPass123!");
 
-    await expect(provisionRiderAccount(formData)).rejects.toThrow(/Unauthorized/);
+    await expect(provisionRiderAccount(formData)).resolves.toEqual({ ok: false, error: expect.stringMatching(/Sign in again/) });
   });
 
-  it("TC-SA-02: throws Forbidden when caller is not an executive", async () => {
+  it("TC-SA-02: returns an error when caller is not an executive", async () => {
     mockGetUser.mockResolvedValue({ data: { user: { id: "user-123" } } });
     mockSingle.mockResolvedValue({ data: { role: "rider", secondary_role: null } });
 
@@ -63,11 +64,14 @@ describe("provisionRiderAccount Server Action", () => {
     formData.append("role", "cadet");
     formData.append("tempPassword", "TempPass123!");
 
-    await expect(provisionRiderAccount(formData)).rejects.toThrow(/Only club executives can add riders/);
+    await expect(provisionRiderAccount(formData)).resolves.toEqual({
+      ok: false,
+      error: expect.stringMatching(/Only club executives can add riders/),
+    });
     expect(mockCreateUser).not.toHaveBeenCalled();
   });
 
-  it("TC-SA-03: throws error when username format is invalid", async () => {
+  it("TC-SA-03: returns an error when username format is invalid", async () => {
     mockGetUser.mockResolvedValue({ data: { user: { id: "exec-123" } } });
     mockSingle.mockResolvedValue({ data: { role: "exec", secondary_role: null } });
 
@@ -77,7 +81,7 @@ describe("provisionRiderAccount Server Action", () => {
     formData.append("role", "cadet");
     formData.append("tempPassword", "TempPass123!");
 
-    await expect(provisionRiderAccount(formData)).rejects.toThrow(/Invalid username/);
+    await expect(provisionRiderAccount(formData)).resolves.toEqual({ ok: false, error: expect.stringMatching(/Invalid username/) });
   });
 
   it("TC-SA-04: successfully provisions a rider account when called by exec", async () => {
@@ -97,7 +101,7 @@ describe("provisionRiderAccount Server Action", () => {
     const result = await provisionRiderAccount(formData);
 
     expect(result).toEqual({
-      success: true,
+      ok: true,
       username: "test_rider",
       tempPassword: "TempPass123!",
     });
@@ -109,6 +113,8 @@ describe("provisionRiderAccount Server Action", () => {
       user_metadata: { username: "test_rider", full_name: "Test Cadet" },
       app_metadata: { role: "cadet" },
     });
+    // A 404 cached before the account existed must go.
+    expect(revalidatePath).toHaveBeenCalledWith("/u/test_rider");
   });
 
   it("rejects an unknown role and never calls createUser", async () => {
@@ -119,7 +125,26 @@ describe("provisionRiderAccount Server Action", () => {
     formData.append("role", "superadmin");
     formData.append("tempPassword", "TempPass123!");
 
-    await expect(provisionRiderAccount(formData)).rejects.toThrow(/Invalid role/);
+    await expect(provisionRiderAccount(formData)).resolves.toEqual({ ok: false, error: "Invalid role." });
     expect(mockCreateUser).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    [{ code: "email_exists", message: "raw" }, /@test_rider is already taken/],
+    [{ code: "unexpected_failure", message: "raw" }, /Couldn't create the account/],
+  ])("explains createUser failure %o in plain words", async (error, text) => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    mockGetUser.mockResolvedValue({ data: { user: { id: "exec-123" } } });
+    mockSingle.mockResolvedValue({ data: { role: "exec", secondary_role: null } });
+    mockCreateUser.mockResolvedValue({ data: { user: null }, error });
+    const formData = new FormData();
+    formData.append("username", "test_rider");
+    formData.append("tempPassword", "TempPass123!");
+
+    await expect(provisionRiderAccount(formData)).resolves.toEqual({
+      ok: false,
+      error: expect.stringMatching(text),
+    });
+    expect(revalidatePath).not.toHaveBeenCalled();
   });
 });

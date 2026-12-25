@@ -9,17 +9,26 @@ export default function RosterForm() {
   const [isError, setIsError] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  async function handleProvision(formData: FormData) {
+  // onSubmit, not action={}: React empties the form after an action, even a failed one.
+  async function handleProvision(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const form = e.currentTarget;
     setLoading(true);
     setStatusMsg("");
     setIsError(false);
 
     try {
-      const res = await provisionRiderAccount(formData);
+      const res = await provisionRiderAccount(new FormData(form));
+      if (!res.ok) {
+        setIsError(true);
+        setStatusMsg(res.error);
+        return;
+      }
+      form.reset();
       setStatusMsg(`Rider @${res.username} provisioned! Temp Pass: ${res.tempPassword}`);
-    } catch (err) {
+    } catch {
       setIsError(true);
-      setStatusMsg(err instanceof Error ? err.message : "Failed to provision account");
+      setStatusMsg("Couldn't reach the paddock. Check your connection and try again.");
     } finally {
       setLoading(false);
     }
@@ -37,7 +46,7 @@ export default function RosterForm() {
 
         <StatusMessage message={statusMsg} isError={isError} className="mb-6" />
 
-        <form action={handleProvision} className="space-y-4">
+        <form onSubmit={handleProvision} className="space-y-4">
           <div>
             <label htmlFor="roster-username" className="block text-xs uppercase font-semibold text-neutral-400 mb-1">
               Username: lowercase letters, numbers and _
