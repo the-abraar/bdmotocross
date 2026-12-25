@@ -4,6 +4,7 @@ import { createClient } from "@supabase/supabase-js";
 import { RoleBadge, UserRole } from "@/components/RoleBadge";
 import { MentorContactButton } from "@/components/MentorContactButton";
 import { YouTubeEmbed } from "@/components/YouTubeEmbed";
+import { isMentor } from "@/utils/roles";
 
 // Revalidate edge cache every 3600 seconds (1 hour)
 export const revalidate = 3600;
@@ -23,12 +24,13 @@ export async function generateMetadata({
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
   );
-  const { data: profile } = await supabase
+  const { data: profile, error } = await supabase
     .from("profiles")
     .select("full_name")
     .eq("username", cleanUser)
-    .single();
+    .maybeSingle();
 
+  if (error) throw error;
   if (!profile) return {};
 
   return {
@@ -52,13 +54,14 @@ export default async function ProfilePage({
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
   );
 
-  // 1. Fetch Profile
-  const { data: profile } = await supabase
+  // 1. Fetch Profile. A read error is thrown, so a database failure is never cached for an hour as a 404.
+  const { data: profile, error: profileError } = await supabase
     .from("profiles")
     .select("id, username, full_name, role, secondary_role, racing_number, bike_model, bio, avatar_url, banner_url")
     .eq("username", cleanUser)
-    .single();
+    .maybeSingle();
 
+  if (profileError) throw profileError;
   if (!profile) notFound();
 
   // Anon client: RLS returns the number only if the member made it public.
@@ -122,6 +125,7 @@ export default async function ProfilePage({
               <MentorContactButton
                 mentorName={profile.full_name}
                 whatsappNumber={contact.whatsapp_number}
+                isMentor={isMentor(profile)}
               />
             )}
           </div>
