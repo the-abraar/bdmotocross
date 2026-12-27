@@ -514,8 +514,8 @@ ul, ol { padding: 0; list-style: none; }
 .partner-feature { display: grid; grid-template-columns: minmax(200px, 340px) 1fr; gap: clamp(24px, 4vw, 56px); align-items: center; padding: clamp(20px, 3vw, 32px); margin-bottom: 20px; background: var(--ink-2); border: 1px solid var(--line); border-left: 3px solid var(--red); }
 .partner-feature img { width: 100%; height: auto; box-shadow: 0 30px 60px -24px rgba(0, 0, 0, .8); }
 .partner-feature .h-md { margin: 12px 0 14px; }
-.partners-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; align-items: stretch; }
-.partner { display: grid; gap: 8px; align-content: start; padding: 28px; background: var(--ink-2); border: 1px solid var(--line); transition: border-color .3s, translate .5s var(--ease-out), box-shadow .5s var(--ease-out); }
+.partners-grid { display: flex; flex-wrap: wrap; gap: 20px; align-items: stretch; }
+.partner { flex: 1 1 280px; min-inline-size: 0; display: grid; gap: 8px; align-content: start; padding: 28px; background: var(--ink-2); border: 1px solid var(--line); transition: border-color .3s, translate .5s var(--ease-out), box-shadow .5s var(--ease-out); }
 .partner:hover { border-color: var(--red); translate: var(--lift); box-shadow: var(--shade); }
 .partner img { width: 100%; height: 110px; object-fit: contain; background: #fff; padding: 14px; margin-bottom: 12px; }
 .partner img.bleed { background: none; padding: 0; } /* logo cropped from a photo: show the whole strip, no white tile */
@@ -663,7 +663,6 @@ dialog[open]::backdrop { background-color: rgba(5, 5, 4, .78); backdrop-filter: 
   .next-card { left: auto; right: 0; bottom: -6%; }
   .hero-vert { display: none; }
   .facts-grid, .safety-grid { grid-template-columns: 1fr 1fr; }
-  .partners-grid { grid-template-columns: 1fr 1fr; }
   .sponsor-cta { grid-template-columns: 1fr; }
   .gate { grid-template-columns: 1fr; }
 }
@@ -674,6 +673,7 @@ dialog[open]::backdrop { background-color: rgba(5, 5, 4, .78); backdrop-filter: 
   .club-grid, .director-grid, .stages, .contact-grid, .academy-intro, .join-head, .safety-head, .enroll-grid, .partners-head, .partner-feature { grid-template-columns: 1fr; }
   .teaser-stages, .peek { grid-template-columns: 1fr 1fr; }
   .partner-feature img { max-width: 340px; }
+  .partner { flex-basis: 220px; }
   .riders-head { grid-template-columns: 1fr auto; }
   .riders-head .muted { grid-column: 1 / -1; grid-row: 2; justify-self: start; text-align: left; }
   .specs, .tiers { grid-template-columns: 1fr; }
@@ -699,7 +699,7 @@ dialog[open]::backdrop { background-color: rgba(5, 5, 4, .78); backdrop-filter: 
   .form, .race-fields, .seg { grid-template-columns: 1fr; }
   .facts-grid, .safety-grid { grid-template-columns: 1fr; }
   .partners-grid { gap: 10px; }
-  .partner { padding: 14px; }
+  .partner { flex-basis: 130px; padding: 14px; }
   .partner img { height: 72px; padding: 8px; }
   .partner b { font-size: 24px; }
   .partner p { display: none; }
