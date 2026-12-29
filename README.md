@@ -55,6 +55,7 @@ The BMCA digital ecosystem is split into two complementary production tiers oper
 │   ├── racers/               # Individual standalone racer profiles
 │   ├── mentors/              # Mentor accreditation and coaching bio
 │   ├── academy.html          # Academy: curriculum, programmes, rider-code discount entrance, safety
+│   ├── timing/               # Offline race-day lap timer PWA (logic in timing.js, tested by tests/timing.test.mjs: `node --test tests/`)
 │   ├── gallery.html          # Dedicated full-page media gallery
 │   └── index.html            # Main flagship single-page hub
 ├── .gitignore

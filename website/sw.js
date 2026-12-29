@@ -37,7 +37,8 @@ self.addEventListener('activate', (event) => {
     caches.keys().then((keys) => {
       return Promise.all(
         keys.map((key) => {
-          if (key !== CACHE_NAME) {
+          // Only this worker's old caches: /timing/ keeps its own offline copy (bmca-timing-*).
+          if (key.startsWith('bmca-cache-') && key !== CACHE_NAME) {
             return caches.delete(key);
           }
         })
@@ -58,7 +59,8 @@ self.addEventListener('fetch', (event) => {
   }
 
   event.respondWith(
-    caches.match(event.request).then((cachedResponse) => {
+    // Only this worker's cache: /timing/ stores its own copies of the logo and favicon.
+    caches.open(CACHE_NAME).then((cache) => cache.match(event.request)).then((cachedResponse) => {
       const fetchPromise = fetch(event.request)
         .then((networkResponse) => {
           if (networkResponse && networkResponse.status === 200 && networkResponse.type === 'basic') {

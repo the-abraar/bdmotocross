@@ -1,0 +1,15 @@
+{
+  "name": "BMCA Lap Timer",
+  "short_name": "Lap Timer",
+  "description": "Offline race-day lap timing for Bangladesh Motocross Club & Academy.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b0b0a",
+  "theme_color": "#0b0b0a",
+  "icons": [
+    { "src": "../images/logo-transparent.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "../images/logo-transparent.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
